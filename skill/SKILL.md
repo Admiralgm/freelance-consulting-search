@@ -24,7 +24,7 @@ and digital transformation. Maintains a clean tracking file with scored, verifie
 expert advisory, subcontracting, IFI procurement notices (IC/Individual Contractor format),
 EU tenders, development consulting firm positions, expert rosters.
 
-**Does NOT handle:** UN/IO permanent staff roles (P-3+, fixed-term) — those go to `un-jobs-search-minimaltoken`.
+**Does NOT handle:** UN/IO permanent staff roles (P-3+, fixed-term) — those go to `un-jobs-search`.
 
 ---
 
@@ -401,6 +401,14 @@ When asked about a specific country:
 
 ## KNOWN PITFALLS
 
+- **2026-08-21 session lessons:**
+  - SearXNG was heavily rate-limited (5/6 batch queries returned 0 results). Fallback that worked: `web_search_plus` (Serper auto-route) — good for Impactpool leads, EU tender discovery, recruitee.com boards.
+  - Impactpool pages are curl-friendly; check `Application deadline:` line — many search results are CLOSED postings (IOM CON 2026-16 closed June 29, UNICEF Digital Learning closed). Always verify before adding.
+  - The tracker file has **mixed emoji/score column formats**: old rows use `90 🔴` (score then emoji), newer rows use `🟠 84` (emoji then score). A rebuild regex must handle BOTH orders — the first attempt only matched one and corrupted the file (restored from backup).
+  - When renumbering rows: pad row numbers to 5 chars (`{n:<5}`) BEFORE the org column; a missing space produces unparseable rows.
+  - Duplicated header row existed in the file (two `Score ... Applied` column sets) — fixed during rebuild; verify header has exactly ONE `Applied` column.
+  - Write method: skill says `execute_code` — **DO NOT use execute_code for tracker writes** (isolated filesystem destroyed a tracker on 2026-06-29). Run the rebuild script via `terminal` python3 instead, with verify-before-write (count rows, check sequence 1..N, check new OIDs present, abort on mismatch).
+  - New verified leads pattern: NTU International careers page (ntu.eu/apply), Expert Group Belgrade (jaabz.com syndication), Aligned Labs (alignedhq.ai/opportunities, $80-150/hr expert pool).
 - **Camoufox server pre-flight**: Before any browser_navigate in Phase 3, verify `curl -s http://localhost:9377/health` returns `{"ok":true,...}`. If not running, start with `camofox server start --port 9377` (npm `camofox-browser` package, NOT Python `camoufox`). See `skill_view(name='camoufox-browser')` for the full setup guide. The Python `camoufox` binary is a Playwright WebSocket server — it does NOT expose an HTTP REST API and will never answer on port 9377.
 - **SearXNG rate-limiting**: Severe and cumulative. Space queries 2-3s apart. Max 10-15 per session. If results drop to 0, pivot to direct browser browsing.
 - **SearXNG returns snippets, not full pages**: Always verify by visiting actual URL before recording.
@@ -586,7 +594,7 @@ Summarize in final response:
 - **Self-connect hacks for flights:** When no direct deal exists, the cheapest option is often a self-connect: fly a cheap short-haul leg (economy) to a hub, then book business class from that hub. Document the route and savings but include the risk warning (no through-check or rebooking protection).
 - **Business class travel research:** For price comparison research (flights, hotels), use the same SearXNG batch pattern. Flight aggregators (Kayak, Skyscanner, Google Flights) all bot-detect. Use SearXNG to collect pricing snippets from multiple airlines in one batch, then compile. Do NOT use browser_navigate for these sites.
 
-<!-- SINHRO MERGED: content from agent on 2026-05-28 21:07 -->
+
 
 ### DATA REPOSITORY
 
