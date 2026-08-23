@@ -97,7 +97,7 @@ Template reference: `~/Downloads/DATA_REPOSITORY/UN_SECTOR_VACCANCIES_TEMPLATE.t
 - **Nationality: Serbian** — qualifies for Serbian nationals-only positions (ICRC Belgrade, etc.)
 - Target rate: $300+/day minimum
 - Legacy references (superseded by database):
-  - `config/wiki/entities/User-markovic.md`
+  - `config/wiki/entities/XXXXXX.md`
   - `config/wiki/entities/positioning-*.md`
   - `config/wiki/concepts/matching-keywords.md`
 
@@ -440,7 +440,7 @@ When asked about a specific country:
 - **UN-JOBS-SEARCH:** UN/IO permanent/FT staff roles (P-3+), fixed-term, roster, consultancy at UN agencies — those may overlap but this skill defers to un-jobs-search for UN career portals
 - **Overlap:** World Bank Procurement (REOI), TED EU Tenders, and similar are shared territory — but entries here are scored as **freelance/consulting opportunities** (budget, hourly rate, win probability) not as career positions
 ## Candidate Profile (for scoring context)
-- **Master Profile:** See `config/wiki/entities/User-markovic.md`
+- **Master Profile:** See `config/wiki/entities/XXXXXX.md`
 - **Positioning Personas:** `config/wiki/entities/positioning-*.md` — use these to pivot scoring based on the specific role type (AI consultant, telecom SME, digital government, etc.)
 - **Keywords:** See `config/wiki/concepts/matching-keywords.md` — Digital, ICT, AI, LLM, Network, Telecom, 4G/5G, WIFI, 802.11, Devices, APPLE
 - **Core Expertise:**
