@@ -5,6 +5,9 @@ description: >
   meta-search and direct browser verification. Targets senior-level AI, ICT, telecom,
   digital transformation, and connectivity consulting gigs paying $300+/day.
   Maintains /Downloads/FREELANCE_CONSULTING_OPPORTUNITIES.TXT in tracker-file-format.
+  EXCLUDES all UN-system organizations (UN agencies, funds & programmes, specialized
+  agencies incl. World Bank Group and IMF) — their vacancies, including IC/consultancy
+  roles, belong to un-jobs-search and NEVER in the freelance tracker.
 triggers:
   - "freelance"
   - "consulting search"
@@ -25,6 +28,9 @@ expert advisory, subcontracting, IFI procurement notices (IC/Individual Contract
 EU tenders, development consulting firm positions, expert rosters.
 
 **Does NOT handle:** UN/IO permanent staff roles (P-3+, fixed-term) — those go to `un-jobs-search`.
+
+**⛔ HARD EXCLUSION — NO UN-SYSTEM ORGANIZATIONS, PERIOD (user mandate 2026-08-24):**
+This skill NEVER scans, verifies, scores, or adds UN-system vacancies to the freelance tracker — including IC/consultancy/individual-contractor roles, rosters, and EOIs. UN-system = UN Secretariat & agencies (UNICEF, UNFPA, UNDP, UNRWA, UNOPS, UNESCO, WHO, ITU, etc.), UN funds & programmes, and the Bretton Woods institutions (World Bank Group, IMF, EBRD, AfDB, ADB — i.e., IFIs). All UN/IO/IFI opportunities — staff AND consultancy — go exclusively to `un-jobs-search`. The freelance tracker contains ONLY private-sector, NGO, and commercial consulting opportunities. If a scan finds a UN-system vacancy, do NOT add it to the tracker; at most mention it in the report as "handed to UN tracker".
 
 ---
 
@@ -56,28 +62,27 @@ Color coding: 🔴 90+ STRONG FIT  |  🟠 80-89 COMPETITIVE  |  🟡 70-79 STRE
 ================================================================================
 ```
 
-**🚨 ACTUAL ROW FORMAT (verified 2026-06-07): 134-char space-delimited, NOT pipe-delimited**
+**🚨 ACTUAL ROW FORMAT (verified 2026-08-24): 134-char space-delimited, NOT pipe-delimited**
 
-The tracker file on disk uses **space-delimited fixed-width columns**, not pipe characters. Earlier versions of this spec described a pipe-delimited 196-char format — that was aspirational and never matched the actual file. The real format is:
+The tracker file on disk uses **space-delimited fixed-width columns**, not pipe characters. As of 2026-08-24 the row format matches the UN tracker (un-jobs-search) layout:
 
 | Column | Width | Start | End | Content |
 |--------|-------|-------|-----|---------|
 | # | 5 | 0 | 4 | `{n:<5}` — left-aligned row number |
 | Organization | 22 | 5 | 26 | `{org:<22}` |
-| separator | 1 | — | — | space |
-| Position Title | 43 | 27 | 69 | `{title:<43}` (truncated with `…`) |
-| separator | 1 | — | — | space |
+| Position Title | 44 | 27 | 70 | `{title:<44}` (truncated with `…`) |
 | Deadline | 16 | 71 | 86 | `{deadline:<16}` |
-| Score | 10 | 87 | 96 | `{emoji} {score:02d}` |
-| Opportunity ID | 25 | 97 | 121 | `{opp_id:<25}` |
-| Applied | 7 | 122 | 128 | `{applied:>7}` |
-| Trailing | 5 | 129 | 133 | 5 spaces padding |
+| Score | 10 | 87 | 96 | `{emoji} {score:02d}` — emoji FIRST |
+| Opportunity ID | 30 | 97 | 126 | `{opp_id:<30}` |
+| Applied | 7 | 127 | 133 | `{applied:>7}` |
 
-**Total: 134 chars per row** (5+22+1+43+1+16+10+25+7+5 = 135... verified as 134)
+**Total: 134 chars per row.**
 
-**CRITICAL: This format uses NO pipe characters.** Do not build rows with `|` separators. Use f-string: `f"{n:<5}{org:<22} {title:<43} {deadline:<16}{score:<10}{opp_id:<25}{applied:>7}    "`
+**CRITICAL: This format uses NO pipe characters.** Do not build rows with `|` separators. Use f-string: `f"{n:<5}{org:<22}{title:<44}{dl:<16}{score:<10}{oid:<30}{applied:<7}"` where `score = f"{emoji} {score:<8d}"[:10]`.
 
-**Separator line:** exactly 134 dashes (`'-' * 134`), not 196.
+**Separator line:** exactly 134 dashes (`'-' * 134`).
+
+**Parsing existing rows (2026-08-24 lesson):** original rows are 134-135 chars with inconsistent padding. Fixed-width slicing FAILS. Parse right-anchored with regex: applied `(NO|YES)\s*$`, oid `(FR-\S+)\s+(?:NO|YES)\s*$`, score `([🔴🟠🟡🟢]\s*\d{2,3}|\d{2,3}\s*[🔴🟠🟡🟢])\s+FR-\S+` (handles BOTH emoji orders), deadline `(\d{4}-\d{2}-\d{2}|Open|TBD)\s+[emoji-or-digit]`, title = `line[28:deadline_start].strip()`.
 
 **Sorting:** By deadline ascending. TBD/Open at bottom.
 
@@ -97,7 +102,7 @@ Template reference: `~/Downloads/DATA_REPOSITORY/UN_SECTOR_VACCANCIES_TEMPLATE.t
 - **Nationality: Serbian** — qualifies for Serbian nationals-only positions (ICRC Belgrade, etc.)
 - Target rate: $300+/day minimum
 - Legacy references (superseded by database):
-  - `config/wiki/entities/XXXXXX.md`
+  - `config/wiki/entities/User-User.md`
   - `config/wiki/entities/positioning-*.md`
   - `config/wiki/concepts/matching-keywords.md`
 
@@ -128,8 +133,8 @@ curl -s "http://localhost:8888/search?q=senior+consultant+AI+OR+ICT+OR+telecom+O
 # EU/International tenders — site-restricted
 curl -s "http://localhost:8888/search?q=site:ted.europa.eu+OR+site:dgmarket.com+consulting+ICT+OR+telecom+OR+digital+OR+broadband&format=json&limit=10"
 
-# UN procurement / IC opportunities — site-restricted
-curl -s "http://localhost:8888/search?q=site:projects.worldbank.org+procurement+consultant+ICT+OR+digital+OR+telecom&format=json&limit=10"
+# UN procurement / IC opportunities — NOT for this tracker (UN system goes to un-jobs-search). SKIP.
+# If a site:worldbank.org / site:unicef.org result appears, do not add it to the freelance tracker.
 ```
 
 **Batch 2 — AI/LLM & Telecom consulting:**
@@ -146,11 +151,9 @@ curl -s "http://localhost:8888/search?q=telecom+consultant+OR+5G+OR+broadband+OR
 
 **Batch 3 — IFI & Development Consulting:**
 ```bash
-# WB/AfDB/EBRD procurement — site-restricted
-curl -s "http://localhost:8888/search?q=site:worldbank.org+OR+site:afdb.org+procurement+OR+consultant+ICT+OR+digital+OR+telecom+AI+2026&format=json&limit=10"
+# WB/AfDB/EBRD procurement — NOT for this search. UN/IFI (incl. WB, AfDB, EBRD) = un-jobs-search territory. SKIP these queries.
 
-# NTU/DAI/Chemonics framework contracts
-curl -s "http://localhost:8888/search?q=NTU+OR+DAI+OR+Chemonics+OR+NIRAS+ICT+OR+digital+expert+framework+contract&format=json&limit=10"
+# NTU/DAI/Chemonics framework contracts — non-UN development consulting firms, IN SCOPE
 
 # Impactpool — non-UN organizations (NGOs, development consulting firms, EU bodies)
 # CRITICAL: Impactpool spans BOTH UN and non-UN. Scan it in this skill for non-UN opportunities.
@@ -186,12 +189,12 @@ for r in data.get('results', []):
 | Source | URL | Method |
 |--------|-----|--------|
 || **NTU International** | ntu.eu/work-with-us | Browser — FWC EU SEA 2023 Lot 5, €30M budget, register at recruitment@ntu.eu |
-|| **Impactpool Non-UN Orgs** | impactpool.org/search | Browser — search for consultant + ICT/digital/AI, filter OUT UN agencies. Includes NGOs, development consulting firms (NTU-like), international orgs, EU bodies. CRITICAL: Impactpool spans UN + non-UN; scan BOTH |
-| **NORCAP Expert Deployments** | ekum.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2019/jobs | Browser — 80+ deployments to UN/WB partners |
-| **EBRD SMART by GEP** | eu.smart.gep.com/publicrfx/ebrd | Browser — 15-20 active notices, digital services procurement |
-| **WB Procurement** | projects.worldbank.org/procurement | Browser — IC Selection + Consultant Services, filter ICT/digital |
-| **AfDB Consultants** | afdb.org/en/about-us/careers/current-vacancies/consultants | Browser — IC positions, digital/ICT |
-| **WBIF Procurements** | wbif.eu/procurements | Browser — WB6 digital infrastructure tenders |
+| **Impactpool Non-UN Orgs** | impactpool.org/search | Browser — search consultant + ICT/digital/AI, filter OUT UN agencies AND out all UN-system orgs (UNICEF, UNDP, WB, IFIs…). Only non-UN NGOs, development consulting firms (NTU-like), EU bodies qualify for this tracker. |
+| **NORCAP Expert Deployments** | ekum.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2019/jobs | Browser — rosters deploy to UN/WB partners; NOTE: NORCAP deployments are UN/IO missions — verify each posting's host org; UN hosts go to un-jobs-search |
+| **EBRD SMART by GEP** | eu.smart.gep.com/publicrfx/ebrd | Browser — EBRD is an IFI: do NOT add EBRD tenders here; report-only |
+| **WB Procurement** | projects.worldbank.org/procurement | ❌ EXCLUDED — WB is UN-system/IFI; WB IC/consultancy goes to un-jobs-search |
+| **AfDB Consultants** | afdb.org/en/about-us/careers/current-vacancies/consultants | ❌ EXCLUDED — IFI; goes to un-jobs-search |
+| **WBIF Procurements** | wbif.eu/procurements | ⚠️ WBIF = WB/EU/EC/EIB/EBRD facility — UN/IFI-adjacent; report-only, do NOT add to this tracker |
 
 ### Platform-Specific Searches (Limited Yield)
 | Platform | Status |
@@ -272,55 +275,43 @@ TOTAL = (Technical Relevance × 0.60) + (Seniority Alignment × 0.20) + (Strateg
 
 ## 💾 FILE MANAGEMENT
 
-### Grouped Visibility Format (active as of 2026-06-01)
-The tracker file uses **deadline-priority grouped sections** for at-a-glance scanning. After the summary header, rows are organized into labeled sections with visual emoji headers:
+### UN-STYLE SECTION FORMAT (active as of 2026-08-24 — user request)
+The tracker now mirrors the UN tracker layout (un-jobs-search style). Sections:
+- `🔴🟠🟡🟢 OPEN APPLICATIONS — Sorted by Deadline (Earliest First)` — dated deadlines
+- `🔄 ROLLING / NO FIXED DEADLINE — Sorted by Score (Highest First)` — Open/TBD non-roster
+- `🔵 ROSTER / EXPRESSION OF INTEREST` — rosters, call-for-experts, EOI, freelance pools
 
-```
-  🔴 EXPIRING WITHIN 3 DAYS — APPLY IMMEDIATELY
-  [rows with deadline ≤ today+3]
+Row format (134 chars, NO pipes): `{n:<5}{org:<22}{title:<44}{dl:<16}{score:<10}{oid:<30}{applied:<7}`
+- Score column: `{emoji} {score:<8d}` truncated to 10 (emoji FIRST, e.g. `🟠 85`)
+- Header: `{'#':<5}{'Organization':<22}{'Position Title':<44}{'Deadline':<16}{'Score':<10}{'Opportunity ID':<30}{'Applied':<7}`
+- Separators: 134 dashes; header block: 134 equals
+- Footer: `Total: N | Open with deadline: X | Rolling/TBD: Y | Roster: Z` + `Last updated: YYYY-MM-DD`
+- Sorting: dated by deadline asc; rolling/roster by score desc
+- Roster detection keywords: roster, call for experts, eoi, expression of interest, freelance, expert pool, expert consultant
 
-  🟠 EXPIRING THIS WEEK (4-7 days)
-  [rows with deadline today+4 to today+7]
-
-  🟡 JUNE 2026 DEADLINES
-  [rows with deadline today+8 to today+30]
-
-  🔵 Q3 2026 DEADLINES (Jul-Sep)
-  [rows with deadline today+31 to today+90]
-
-  ⚪ LATER 2026 / EARLY 2027
-  [rows with deadline > today+90]
-
-  🟢 OPEN / ONGOING — NO FIXED DEADLINE
-  [rows with "Open" deadline — sorted by score descending]
-
-  ⚪ TBD / TO BE DETERMINED
-  [rows with "TBD" deadline — sorted by score descending]
-```
-
-Within each section, rows are sorted by deadline ascending (for dated sections) or by score descending (for Open/TBD sections). Expired rows are purged during rebuild. See `references/tracker-visibility-rebuild-2026-06-01.md` for the full rebuild script.
+### Grouped Visibility Format (SUPERSEDED 2026-08-24 — historical only)
+The deadline-priority grouped sections (EXPIRING WITHIN 3 DAYS etc.) were replaced by the UN-style section format above. Do not restore the old grouped format.
 
 ### File Location
 `~/Downloads/DATA_REPOSITORY/FREELANCE_CONSULTING_OPPORTUNITIES.TXT`
 
 ### Write Method
-**Never append or patch. Always full rebuild via execute_code Python:**
-```python
-from pathlib import Path
-path = Path("~/Downloads/DATA_REPOSITORY/FREELANCE_CONSULTING_OPPORTUNITIES.TXT")
-path.write_text(new_content)
+**Never append or patch. Always full rebuild via `terminal` python3** (NOT execute_code — isolated filesystem destroyed a tracker on 2026-06-29):
+```bash
+python3 /tmp/rebuild_freelance.py
 ```
-
-Then `sync` and verify with `wc -l`.
+Script pattern: read file → parse rows right-anchored (see row format above) → merge new entries → classify sections → sort → build 134-char rows → verify (row count, 134-char lengths, applied column) → `Path().write_text()` → `sync` → verify with `wc -l`.
 
 ### POST-WRITE VERIFICATION
 After every write, verify ALL of:
-1. Line count ≈ N + 12 where N = number of active opportunities
+1. Line count ≈ N + 22 where N = number of active opportunities
 2. Count of numbered rows = N
 3. `"MATCH ANALYSIS"` does NOT appear anywhere in the file
 4. `"Applied"` DOES appear in the header row
 5. Every data row ends with `"NO     "` (or `"YES    "` if any YES remain)
-6. Run `sync` after write
+6. Every data row is exactly 134 chars
+7. Footer totals match section row counts
+8. Run `sync` after write
 
 ### File Format (tracker-file-format compliant — TABLE-ONLY MODE)
 The file contains ONLY the summary table with emoji color coding and the new APPLIED column.
@@ -357,18 +348,17 @@ Discard expired or inaccessible entries.
 Apply hard filters, then score each viable opportunity.
 Deduplicate against existing entries by (title.lower(), org.lower()).
 
-### Phase 5: Rebuild & Write (Grouped Visibility + Auto-Expiry)
+### Phase 5: Rebuild & Write (UN-Style Sections + Auto-Expiry)
 1. Backup existing file: `cp ... BACKUP_YYYYMMDD_HHMM.txt`
-2. Parse all rows, classify each deadline: URGENT (≤3d), THIS_WEEK (4-7d), JUNE (8-30d), Q3 (31-90d), LATER (>90d), OPEN, TBD
+2. Parse all rows right-anchored (regex — see row format above), classify: OPEN (dated), ROLLING (Open/TBD non-roster), ROSTER (roster/EOI/call-for-experts)
 3. **Auto-purge expired** rows (deadline < today) — they are gone, do not archive
 4. Merge new entries with existing active entries
-5. Rebuild table in **grouped priority order** (URGENT → THIS_WEEK → JUNE → Q3 → LATER → OPEN → TBD), with labeled section headers
-6. Within dated sections: sort by deadline ascending. Within Open/TBD: sort by score descending
-7. Add ⚠️ URGENT line at top listing all entries expiring in ≤3 days
-8. Note exclusions in header (e.g., "ITU EXCLUDED — 11 entries removed")
-9. Write full file via `execute_code` Python `Path().write_text()`
-10. `sync && wc -l`
-11. Run verification checklist (POST-WRITE VERIFICATION below)
+5. Rebuild table in UN-style sections (OPEN APPLICATIONS → ROLLING → ROSTER), 134-char rows, emoji-first scores
+6. Within OPEN: sort by deadline ascending. Within ROLLING/ROSTER: sort by score descending
+7. Footer: `Total: N | Open with deadline: X | Rolling/TBD: Y | Roster: Z` + `Last updated: YYYY-MM-DD`
+8. Write full file via `terminal` python3 `Path().write_text()` (NEVER execute_code)
+9. `sync && wc -l`
+10. Run verification checklist (POST-WRITE VERIFICATION below)
 
 ### Phase 6: Report
 - Sources scanned
@@ -384,12 +374,12 @@ Deduplicate against existing entries by (title.lower(), org.lower()).
 
 When asked about a specific country:
 
-1. **World Bank**: projects.worldbank.org → country filter → procurement plans → extract ICS/QCBS Open-International
-2. **EU**: EU Delegation procurement page → IPA III allocations → country-specific EU4Digital programs
-3. **EBRD**: Country strategy → ECEPP tender search → programme consultant roles
-4. **WBIF**: wbif.eu/beneficiaries/{country} → Digital Future flagships
-5. **UNOPS**: Country page → contact email → upcoming ICT tenders
-6. **Bilateral agencies**: GIZ/ADA/KfW country pages for ICT tenders
+1. **World Bank**: ❌ excluded from this tracker (IFI). For WB procurement leads, report to un-jobs-search territory.
+2. **EU**: EU Delegation procurement page → IPA III allocations → country-specific EU4Digital programs (IN SCOPE)
+3. **EBRD**: ❌ excluded (IFI). ECEPP tender search belongs to un-jobs-search.
+4. **WBIF**: wbif.eu/beneficiaries/{country} → Digital Future flagships (report-only, see platform table)
+5. **UNOPS**: ❌ excluded — UN agency, belongs to un-jobs-search.
+6. **Bilateral agencies**: GIZ/ADA/KfW country pages for ICT tenders (IN SCOPE — bilaterals are not UN-system)
 
 ### Country Research Pitfalls
 - **IOM diaspora calls** require diaspora membership + language fluency (e.g., Albanian) — filter out
@@ -414,7 +404,7 @@ When asked about a specific country:
 - **SearXNG returns snippets, not full pages**: Always verify by visiting actual URL before recording.
 - **Framework contracts = high-leverage**: EU FWC holders (NTU, DAI, GOPA, NIRAS) are pre-qualified. Registering costs nothing, puts you in pipeline for dozens of missions.
 - **Development consulting firms are gateways to WB/EU/AfDB projects**: Apply directly to firm recruitment desks, not just IFI portals.
-- **UN-agency IC/consulting roles ARE in scope**: UNICEF, UNESCO IC positions belong here if they're contractor roles with daily rates.
+- **UN-system IC/consulting roles are EXCLUDED (user mandate 2026-08-24):** UNICEF, UNESCO, UNFPA, UNDP, UNRWA, WB, EBRD IC/consultancy roles do NOT belong in this tracker — they go to un-jobs-search. The tracker was purged of all UN/IFI entries on 2026-08-24 (UNICEF ×3, UNRWA, UNFPA, UNDP ×2, WB ×3 removed). Do not reintroduce them.
 - **Procurement portals more productive than SearXNG for IFI consulting**: Direct WB/AfDB/EBRD portal browsing yields better verified leads than search.
 - **Flight/hotel aggregators bot-detect**: Kayak, Skyscanner, Google Flights redirect to captcha. Use SearXNG only.
 - **Aggregator sites show expired listings**: Verify deadline date on actual posting before adding.
@@ -437,10 +427,10 @@ When asked about a specific country:
 - `references/scan-20260606-freelance.md` — Jun 6 scan: Mindrift/Toloka AI discovery, Recruitee JSON-LD scrape pattern, portal curl-accessibility table, new source table.
 ## ✅ THIS SKILL vs UN-JOBS-SEARCH
 - **This skill:** Freelance/consulting gigs only — hourly/daily/monthly contracts, short-term projects, independent consulting, expert advisory, subcontracting, procurement notices (IC/Individual Contractor format)
-- **UN-JOBS-SEARCH:** UN/IO permanent/FT staff roles (P-3+), fixed-term, roster, consultancy at UN agencies — those may overlap but this skill defers to un-jobs-search for UN career portals
-- **Overlap:** World Bank Procurement (REOI), TED EU Tenders, and similar are shared territory — but entries here are scored as **freelance/consulting opportunities** (budget, hourly rate, win probability) not as career positions
+- **UN-JOBS-SEARCH:** UN/IO permanent/FT staff roles (P-3+), fixed-term, roster, AND all UN-system consultancy/IC roles (UNICEF, UNFPA, UNDP, WB, IFIs…) — UN career portals + UN-system consultancy are exclusively un-jobs-search territory
+- **Overlap:** none by design as of 2026-08-24 — UN-system orgs (incl. IC roles) never enter this tracker. Non-UN development consulting firms (NTU, DAI, Chemonics, GOPA, NIRAS, ASI), EU bodies, and private/NGO consultancies belong here.
 ## Candidate Profile (for scoring context)
-- **Master Profile:** See `config/wiki/entities/XXXXXX.md`
+- **Master Profile:** See `config/wiki/entities/User-User.md`
 - **Positioning Personas:** `config/wiki/entities/positioning-*.md` — use these to pivot scoring based on the specific role type (AI consultant, telecom SME, digital government, etc.)
 - **Keywords:** See `config/wiki/concepts/matching-keywords.md` — Digital, ICT, AI, LLM, Network, Telecom, 4G/5G, WIFI, 802.11, Devices, APPLE
 - **Core Expertise:**
