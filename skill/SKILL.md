@@ -112,8 +112,9 @@ Template reference: `~/Downloads/DATA_REPOSITORY/UN_SECTOR_VACCANCIES_TEMPLATE.t
 
 ### Pre-Flight
 ```bash
-docker ps -q --filter "name=searxng" || docker start searxng
-curl -s http://localhost:8888/health
+# SearXNG runs natively (NOT Docker) — see searxng-search skill
+~/searxng-native/searxng.sh status
+curl -s -o /dev/null -w '%{http_code}\n' "http://localhost:8888/search?q=health&format=json"
 ```
 
 ### Search Queries (Batch Mode) — Exclude Aggregator Noise
@@ -443,18 +444,10 @@ When asked about a specific country:
   - ISP/MVNO/MVNE platforms, connectivity monitoring
   - Giga initiative experience
 ### Pre-Flight: Ensure SearXNG is Running
-# Check if SearXNG container is up
-docker ps -q --filter "name=searxng" || {
-  # Start Docker if needed
-  pgrep -f "Docker" || open -a Docker
-  sleep 5
-  docker start searxng 2>/dev/null || docker run -d \
-    --name searxng \
-    --restart unless-stopped \
-    -p 8888:8080 \
-    -v ~/hermes-workspace/searxng/settings.yml:/etc/searxng/settings.yml:ro \
-    -e SEARXNG_BASE_URL="http://localhost:8888/" \
-    searxng/searxng:latest
+```bash
+# SearXNG runs natively from a venv — NOT Docker. Do not start Docker.
+~/searxng-native/searxng.sh start
+```
 ### SearXNG Search Queries
 Search multiple freelancing-focused platforms using SearXNG with targeted queries:
 **Search Query Templates (URL-encoded for SearXNG format=json):**
